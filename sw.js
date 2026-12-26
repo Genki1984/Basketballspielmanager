@@ -1,9 +1,18 @@
-/* Turniermanager Version 1.1 Vorschau – mit digitalem Spielbericht – Offline-Cache, Version 43d2217d48. Löscht nur die eigenen Caches (mehrere Varianten unter derselben github.io-Adresse) */
-const V='tm-bericht-43d2217d48', OWN=["tm-bericht-"];
+/* Turniermanager Version 1.1 – Offline-Teil, Web-Version 5dea9ea018.
+   Liefert nur aus dem eigenen Vorrat. Beim Einschalten werden ältere Vorräte derselben Adresse gelöscht (auch die der Vorschau);
+   Vorräte anderer Ordner unter derselben github.io-Adresse bleiben unberührt. */
+const V='tm-stabil-5dea9ea018';
 const FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&OWN.some(p=>k.startsWith(p))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  const start=new URL('./index.html',self.registration.scope).href;
+  for(const k of await caches.keys()){if(k===V||!/^(tm|turniermanager)-/.test(k))continue;if(await (await caches.open(k)).match(start))await caches.delete(k)}
+  await self.clients.claim();
+})())});
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r).catch(()=>r.mode==='navigate'?caches.match('./index.html'):Response.error())));
+  e.respondWith((async()=>{
+    const c=await caches.open(V), hit=await c.match(r,{ignoreSearch:true}); if(hit)return hit;
+    try{return await fetch(r)}catch(x){return (r.mode==='navigate'&&await c.match('./index.html'))||Response.error()}
+  })());
 });
