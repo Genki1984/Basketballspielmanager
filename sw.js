@@ -1,7 +1,7 @@
-/* Turniermanager Version 1.2 – Offline-Teil, Web-Version 7c95eed98a.
+/* Turniermanager Version 1.2 – Offline-Teil, Web-Version 355a277dbb.
    Liefert nur aus dem eigenen Vorrat. Beim Einschalten werden ältere Vorräte derselben Adresse gelöscht (auch die der Vorschau);
    Vorräte anderer Ordner unter derselben github.io-Adresse bleiben unberührt. */
-const V='tm-stabil-7c95eed98a';
+const V='tm-stabil-355a277dbb';
 const FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
